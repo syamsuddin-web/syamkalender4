@@ -1,0 +1,645 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender Pendidikan MIS Nurul Hidayah Salubua</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom Styles for User Provided HTML Elements */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        .legend > div {
+            display: flex;
+            align-items: center;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .box {
+            display: inline-block;
+            width: 1.25rem;
+            height: 1.25rem;
+            margin-right: 0.5rem;
+            border-radius: 0.25rem;
+        }
+        .box.efektif { background-color: #3b82f6; } /* Blue */
+        .box.libur { background-color: #ef4444; } /* Red */
+        .box.ujian { background-color: #f59e0b; } /* Amber */
+        .box.asas { background-color: #8b5cf6; } /* Purple */
+
+
+        .analysis .section-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #047857; /* Emerald 700 */
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #34d399;
+            padding-bottom: 0.5rem;
+        }
+
+
+        .analysis table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+            background-color: white;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .analysis th, .analysis td {
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+
+
+        .analysis th {
+            background-color: #059669; /* Emerald 600 */
+            color: white;
+            font-weight: 600;
+        }
+
+
+        .analysis tr:nth-child(even) {
+            background-color: #f0fdf4; /* Emerald 50 */
+        }
+
+
+        /* Calendar Styles */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            background-color: #e2e8f0;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        .calendar-cell {
+            background-color: white;
+            min-height: 100px;
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .calendar-cell:hover {
+            background-color: #f1f5f9;
+        }
+        .calendar-header-cell {
+            background-color: #f8fafc;
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        /* Note pill inside calendar */
+        .note-pill {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.3rem;
+            border-radius: 0.25rem;
+            margin-top: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .note-libur { background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171;}
+        .note-kegiatan { background-color: #e0e7ff; color: #3730a3; border: 1px solid #818cf8;}
+        .note-lainnya { background-color: #fef3c7; color: #92400e; border: 1px solid #fbbf24;}
+
+
+        /* Hide scrollbar for tables on mobile */
+        .table-responsive {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+
+
+    <!-- Header -->
+    <header class="bg-emerald-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <img src="https://iili.io/BpjIumg.png" alt="Logo MIS Nurul Hidayah" class="h-16 w-16 object-contain bg-white rounded-full p-1" onerror="this.src='https://via.placeholder.com/64?text=Logo'">
+                <div>
+                    <h1 class="text-2xl font-bold uppercase tracking-wide text-center md:text-left">Kalender Pendidikan</h1>
+                    <p class="text-emerald-100 text-sm md:text-base text-center md:text-left">MIS Nurul Hidayah Salubua</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left Column: Calendar & Dynamic Notes (Spans 2 columns on large screens) -->
+        <div class="lg:col-span-2 space-y-8">
+            
+            <!-- Calendar Container -->
+            <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-gray-200">
+                
+                <!-- Calendar Controls -->
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="changeMonth(-1)" class="p-2 rounded-full hover:bg-gray-100 transition">
+                        <i class="fas fa-chevron-left text-gray-600"></i>
+                    </button>
+                    <h2 id="calendar-month-year" class="text-xl sm:text-2xl font-bold text-gray-800">Bulan Tahun</h2>
+                    <button onclick="changeMonth(1)" class="p-2 rounded-full hover:bg-gray-100 transition">
+                        <i class="fas fa-chevron-right text-gray-600"></i>
+                    </button>
+                </div>
+
+
+                <div class="flex justify-center mb-4">
+                    <button onclick="resetToToday()" class="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-md text-sm font-semibold hover:bg-emerald-200 transition">
+                        Bulan Ini
+                    </button>
+                </div>
+
+
+                <!-- Calendar Grid -->
+                <div class="calendar-grid" id="calendar-grid">
+                    <!-- Days Header -->
+                    <div class="calendar-header-cell text-red-600">Min</div>
+                    <div class="calendar-header-cell">Sen</div>
+                    <div class="calendar-header-cell">Sel</div>
+                    <div class="calendar-header-cell">Rab</div>
+                    <div class="calendar-header-cell">Kam</div>
+                    <div class="calendar-header-cell text-emerald-600">Jum</div>
+                    <div class="calendar-header-cell">Sab</div>
+                    
+                    <!-- Calendar Cells will be injected here by JS -->
+                </div>
+                <p class="text-xs text-gray-500 mt-3 text-center"><i class="fas fa-info-circle"></i> Klik pada tanggal untuk menambah atau melihat keterangan.</p>
+            </div>
+
+
+            <!-- Dynamic Notes List -->
+            <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-gray-200">
+                <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">Daftar Keterangan Ditambahkan</h3>
+                <div class="table-responsive">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700 text-sm">
+                                <th class="p-3 border-b">Tanggal</th>
+                                <th class="p-3 border-b">Jenis</th>
+                                <th class="p-3 border-b">Keterangan</th>
+                                <th class="p-3 border-b text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="notes-list-body" class="text-sm text-gray-600">
+                            <!-- Notes will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-notes-msg" class="text-center py-6 text-gray-400 italic hidden">
+                    Belum ada keterangan yang ditambahkan.
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Right Column: Static User Provided HTML -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-gray-200">
+                
+                <!-- BEGIN USER PROVIDED HTML (Wrapped for styling safety) -->
+                <div class="legend">
+                    <div><span class="box efektif"></span> Hari Efektif</div>
+                    <div><span class="box libur"></span> Hari Libur</div>
+                    <div><span class="box ujian"></span> Ujian Madrasah</div>
+                    <div><span class="box asas"></span> ASAS Semester</div>
+                </div>
+
+
+                <div class="analysis">
+                    <div class="section-title">ANALISIS HARI EFEKTIF</div>
+                    <div class="table-responsive">
+                        <table>
+                            <tr><th>Bulan</th><th>Total Hari</th><th>Hari Efektif</th><th>Keterangan</th></tr>
+                            <tr><td>Juli 2025</td><td>31</td><td>10</td><td>Awal tahun ajaran dan MPLS</td></tr>
+                            <tr><td>Agustus 2025</td><td>31</td><td>26</td><td>Pembelajaran aktif</td></tr>
+                            <tr><td>September 2025</td><td>30</td><td>25</td><td>Maulid Nabi</td></tr>
+                            <tr><td>Oktober 2025</td><td>31</td><td>27</td><td>Pembelajaran aktif</td></tr>
+                            <tr><td>November 2025</td><td>30</td><td>19</td><td>Persiapan ASAS</td></tr>
+                            <tr><td>Desember 2025</td><td>31</td><td>10</td><td>ASAS dan libur semester</td></tr>
+                            <tr><td>Januari 2026</td><td>31</td><td>23</td><td>Awal semester genap</td></tr>
+                            <tr><td>Februari 2026</td><td>28</td><td>23</td><td>Pembelajaran aktif</td></tr>
+                            <tr><td>Maret 2026</td><td>31</td><td>12</td><td>Libur Idul Fitri</td></tr>
+                            <tr><td>April 2026</td><td>30</td><td>25</td><td>Ujian Madrasah</td></tr>
+                            <tr><td>Mei 2026</td><td>31</td><td>20</td><td>ASAS Semester Genap</td></tr>
+                            <tr><td>Juni 2026</td><td>30</td><td>10</td><td>Pembagian rapor</td></tr>
+                        </table>
+                    </div>
+
+
+                    <div class="section-title">KETERANGAN SEMESTER GASAL</div>
+                    <div class="table-responsive">
+                        <table>
+                            <tr><th>Tanggal</th><th>Keterangan</th></tr>
+                            <tr><td>14 Juli 2025</td><td>Awal Masuk Tahun Ajaran 2025/2026</td></tr>
+                            <tr><td>14 – 19 Juli 2025</td><td>Pengenalan Lingkungan Madrasah</td></tr>
+                            <tr><td>17 Agustus 2025</td><td>Hari Kemerdekaan Indonesia</td></tr>
+                            <tr><td>5 September 2025</td><td>Maulid Nabi Muhammad SAW</td></tr>
+                            <tr><td>24 Nov – 06 Des 2025</td><td>ASAS Semester Gasal</td></tr>
+                            <tr><td>19 atau 20 Des 2025</td><td>Pembagian Rapor Semester Gasal</td></tr>
+                            <tr><td>22 Des 2025 – 3 Jan 2026</td><td>Libur Semester Gasal</td></tr>
+                        </table>
+                    </div>
+
+
+                    <div class="section-title">KETERANGAN SEMESTER GENAP</div>
+                    <div class="table-responsive">
+                        <table>
+                            <tr><th>Tanggal</th><th>Keterangan</th></tr>
+                            <tr><td>05 Januari 2026</td><td>Awal Semester Genap</td></tr>
+                            <tr><td>16 Januari 2026</td><td>Isra Mi'raj Nabi Muhammad SAW</td></tr>
+                            <tr><td>17 Februari 2026</td><td>Tahun Baru Imlek</td></tr>
+                            <tr><td>12 – 25 Maret 2026</td><td>Libur Hari Raya Idul Fitri</td></tr>
+                            <tr><td>30 Maret – 16 Mei 2026</td><td>Ujian Madrasah</td></tr>
+                            <tr><td>25 Mei – 06 Juni 2026</td><td>ASAS Semester Genap</td></tr>
+                            <tr><td>19 atau 20 Juni 2026</td><td>Pembagian Rapor Semester Genap</td></tr>
+                            <tr><td>22 Juni – 11 Juli 2026</td><td>Libur Akhir Tahun</td></tr>
+                        </table>
+                    </div>
+                </div>
+                <!-- END USER PROVIDED HTML -->
+
+
+            </div>
+        </div>
+    </main>
+
+
+    <!-- Modal: Add/Edit Note -->
+    <div id="note-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden px-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all scale-95 opacity-0" id="note-modal-content">
+            <div class="bg-emerald-600 px-6 py-4 flex justify-between items-center text-white">
+                <h3 class="text-lg font-bold" id="modal-title">Tambah Keterangan</h3>
+                <button onclick="closeModal()" class="text-white hover:text-gray-200 focus:outline-none">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <form id="note-form" onsubmit="saveNote(event)">
+                    <input type="hidden" id="note-id">
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Tanggal</label>
+                        <input type="date" id="note-date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-gray-50" required>
+                    </div>
+
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Jenis Keterangan</label>
+                        <select id="note-type" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white" required>
+                            <option value="libur">🏖️ Hari Libur</option>
+                            <option value="kegiatan">📅 Kegiatan Madrasah</option>
+                            <option value="lainnya">✨ Tambahkan Sendiri (Lainnya)</option>
+                        </select>
+                    </div>
+
+
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Isi Keterangan</label>
+                        <textarea id="note-text" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: Rapat Wali Murid..." required></textarea>
+                    </div>
+
+
+                    <div class="flex justify-end gap-3">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 font-semibold transition">Batal</button>
+                        <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-md hover:bg-emerald-700 font-semibold transition shadow-sm">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal: Custom Alert/Confirm -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden px-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 text-center transform transition-all scale-95 opacity-0" id="confirm-modal-content">
+            <div class="text-red-500 mb-4">
+                <i class="fas fa-exclamation-triangle text-4xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800 mb-2">Hapus Keterangan?</h3>
+            <p class="text-gray-600 text-sm mb-6">Apakah Anda yakin ingin menghapus keterangan ini? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 font-semibold transition">Batal</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 font-semibold transition shadow-sm">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State
+        let currentDate = new Date(); // Realtime sistem perangkat
+        let notes = []; // In-memory storage for notes
+        let deleteTargetId = null;
+
+
+        // Constants
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        const typeEmojis = { libur: '🏖️', kegiatan: '📅', lainnya: '✨' };
+
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCalendar();
+            renderNotesList();
+        });
+
+
+        // --- CALENDAR LOGIC ---
+
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('calendar-month-year').textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1).getDay(); // 0 (Sun) to 6 (Sat)
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            const grid = document.getElementById('calendar-grid');
+            
+            // Clear existing cells (keep headers)
+            const cells = grid.querySelectorAll('.calendar-cell, .empty-cell');
+            cells.forEach(cell => cell.remove());
+
+
+            // Empty cells before first day
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'empty-cell bg-gray-50';
+                grid.appendChild(emptyCell);
+            }
+
+
+            // Days cells
+            const today = new Date();
+            for (let i = 1; i <= daysInMonth; i++) {
+                const cellDate = new Date(year, month, i);
+                const dateString = formatDateForInput(cellDate);
+                const dayOfWeek = cellDate.getDay();
+                
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell relative group';
+                cell.onclick = () => openModal(dateString);
+
+
+                // Date Number styling
+                let numClass = 'text-gray-800 font-semibold text-lg';
+                if (dayOfWeek === 0) numClass += ' text-red-600'; // Minggu (Red)
+                else if (dayOfWeek === 5) numClass += ' text-emerald-600'; // Jumat (Green)
+                
+                // Highlight today
+                let todayIndicator = '';
+                if (year === today.getFullYear() && month === today.getMonth() && i === today.getDate()) {
+                    numClass += ' bg-emerald-600 text-white rounded-full w-8 h-8 flex items-center justify-center -ml-1 -mt-1';
+                }
+
+
+                // Render number
+                let numberHTML = `<div class="mb-1"><span class="${numClass} inline-block">${i}</span></div>`;
+                
+                // Add hover icon hint
+                numberHTML += `<div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition text-gray-300 text-xs"><i class="fas fa-plus"></i></div>`;
+                
+                cell.innerHTML = numberHTML;
+
+
+                // Render notes for this date
+                const dayNotes = notes.filter(n => n.dateString === dateString);
+                dayNotes.forEach(note => {
+                    const pill = document.createElement('div');
+                    pill.className = `note-pill note-${note.type}`;
+                    pill.innerHTML = `<span>${note.emoji}</span> <span class="truncate">${note.text}</span>`;
+                    
+                    // Prevent cell click when clicking on an existing note pill to edit it (optional enhancement)
+                    pill.onclick = (e) => {
+                        e.stopPropagation();
+                        openModal(dateString, note.id);
+                    };
+                    
+                    cell.appendChild(pill);
+                });
+
+
+                grid.appendChild(grid.lastElementChild ? cell : cell);
+            }
+        }
+
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+
+        function resetToToday() {
+            currentDate = new Date();
+            renderCalendar();
+        }
+
+
+        // --- MODAL & FORM LOGIC ---
+
+
+        function openModal(dateString, editNoteId = null) {
+            const modal = document.getElementById('note-modal');
+            const content = document.getElementById('note-modal-content');
+            const form = document.getElementById('note-form');
+            
+            form.reset();
+            document.getElementById('note-date').value = dateString;
+            
+            if (editNoteId) {
+                document.getElementById('modal-title').textContent = 'Edit Keterangan';
+                const note = notes.find(n => n.id === editNoteId);
+                if (note) {
+                    document.getElementById('note-id').value = note.id;
+                    document.getElementById('note-type').value = note.type;
+                    document.getElementById('note-text').value = note.text;
+                }
+            } else {
+                document.getElementById('modal-title').textContent = 'Tambah Keterangan';
+                document.getElementById('note-id').value = '';
+            }
+
+
+            modal.classList.remove('hidden');
+            // Small timeout for animation
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+
+        function closeModal() {
+            const modal = document.getElementById('note-modal');
+            const content = document.getElementById('note-modal-content');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+
+        function saveNote(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('note-id').value;
+            const dateString = document.getElementById('note-date').value;
+            const type = document.getElementById('note-type').value;
+            const text = document.getElementById('note-text').value;
+            
+            const newNote = {
+                id: id ? id : 'note_' + Date.now(),
+                dateString: dateString,
+                type: type,
+                text: text,
+                emoji: typeEmojis[type]
+            };
+
+
+            if (id) {
+                // Update
+                const index = notes.findIndex(n => n.id === id);
+                if (index !== -1) notes[index] = newNote;
+            } else {
+                // Add
+                notes.push(newNote);
+            }
+
+
+            // Sort notes by date
+            notes.sort((a, b) => new Date(a.dateString) - new Date(b.dateString));
+
+
+            closeModal();
+            renderCalendar();
+            renderNotesList();
+        }
+
+
+        // --- LIST & DELETE LOGIC ---
+
+
+        function renderNotesList() {
+            const tbody = document.getElementById('notes-list-body');
+            const emptyMsg = document.getElementById('empty-notes-msg');
+            
+            tbody.innerHTML = '';
+            
+            if (notes.length === 0) {
+                emptyMsg.classList.remove('hidden');
+            } else {
+                emptyMsg.classList.add('hidden');
+                
+                notes.forEach(note => {
+                    const dateObj = new Date(note.dateString);
+                    const formattedDate = `${dateObj.getDate()} ${monthNames[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+                    
+                    let typeLabel = '';
+                    if(note.type === 'libur') typeLabel = '<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-semibold">Libur</span>';
+                    else if(note.type === 'kegiatan') typeLabel = '<span class="bg-indigo-100 text-indigo-700 px-2 py-1 rounded text-xs font-semibold">Kegiatan</span>';
+                    else typeLabel = '<span class="bg-amber-100 text-amber-700 px-2 py-1 rounded text-xs font-semibold">Lainnya</span>';
+
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'border-b hover:bg-gray-50';
+                    tr.innerHTML = `
+                        <td class="p-3 whitespace-nowrap">${formattedDate}</td>
+                        <td class="p-3">${typeLabel}</td>
+                        <td class="p-3 font-medium text-gray-800">${note.emoji} ${note.text}</td>
+                        <td class="p-3 text-right whitespace-nowrap">
+                            <button onclick="openModal('${note.dateString}', '${note.id}')" class="text-blue-500 hover:text-blue-700 mr-2 p-1" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="confirmDelete('${note.id}')" class="text-red-500 hover:text-red-700 p-1" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+
+        function confirmDelete(id) {
+            deleteTargetId = id;
+            const modal = document.getElementById('confirm-modal');
+            const content = document.getElementById('confirm-modal-content');
+            
+            document.getElementById('confirm-delete-btn').onclick = () => {
+                notes = notes.filter(n => n.id !== deleteTargetId);
+                deleteTargetId = null;
+                closeConfirmModal();
+                renderCalendar();
+                renderNotesList();
+            };
+
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            const content = document.getElementById('confirm-modal-content');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                deleteTargetId = null;
+            }, 200);
+        }
+
+
+        // --- UTILS ---
+        
+        function formatDateForInput(dateObj) {
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+    </script>
+</body>
+</html>
